@@ -274,8 +274,9 @@ class ServingTest(unittest.TestCase):
         with patch.object(threading, "excepthook", side_effect=errors.append):
             self.engine.release.set()
             self.server.generator.join()
-        with self.assertRaises(http.client.RemoteDisconnected):
-            first.result()
+        status, body = first.result()
+        self.assertEqual(status, 500)
+        self.assertEqual(body["error"], "decoder failure")
         self.assertEqual(second.result()[0], 503)
         self.assertIs(errors[0].exc_value, self.engine.failure)
         self.assertIsNotNone(errors[0].exc_traceback)

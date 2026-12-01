@@ -17,12 +17,16 @@ them is on `local`). The random-state topic is based on `local`; the earlier top
 Not changed (reported only): `rec serve` answers HTTP 400 to `stream_options` other than exactly
 `{"include_usage": true}` and drops `ignore_eos` / `min_tokens` (eejd/py-rec#2).
 
-Tags: `v0.1.0-local01` (superseded), `v0.1.0-local02` (mlx-lm compatibility tests), and
-`v0.1.0-local03` (current; adds host MLX random-state compatibility).
+Tags: `v0.1.0-local01` (superseded), `v0.1.0-local02` (mlx-lm compatibility tests),
+`v0.1.0-local03` (adds host MLX random-state compatibility), and `v0.1.0-local04`
+(current: `v0.1.0-local03` + the reader compatibility topic, commit 19669fc).
 
-| Next tag | Contents | Status |
-|---|---|---|
-| `v0.1.0-local04` | `v0.1.0-local03` + reader compatibility topic | not yet cut |
+Tests-only change after local04 (not tagged; no local05 is cut): in `engine/tests/test_serving.py`,
+`test_worker_failure_wakes_pending_and_marks_unhealthy` expects the active nonstreaming request to
+receive HTTP 500 with `{"error": "decoder failure"}`, which is what the installed mlx-lm handler sends
+for a worker exception, instead of a dropped connection (`RemoteDisconnected`). The queued request,
+later request and `/health` still report 503, and the worker's original exception and traceback are
+unchanged. Awaiting source integration; the overlay's `rec-local` pin is unchanged.
 
 `topic/host-mlx-lm-0.32` does **not** merge onto fork `main` today (CONFLICT in
 `engine/src/rec_mlx/scheduler.py`: upstream's "Derive tool call IDs from the request seed" commit
